@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Analytics</title><style>
+:root{--navy:#20243A;--lav:#A99BEA;--soft:#D9D0F4;--mint:#DCECE2;--bg:#F8F7F3;--bd:#E9E7E2;--mut:#73778A;--err:#C75D67}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#25283B;display:flex;min-height:100vh}
+nav{width:240px;flex-shrink:0;min-height:100vh;background:var(--navy);color:#fff;padding:24px 16px}nav b{display:block;margin-bottom:24px}
+nav a{display:block;color:#fff;text-decoration:none;padding:10px 12px;border-radius:12px;margin-bottom:8px}nav a:hover,nav a.on{background:#ffffff22}
+main{flex:1;min-width:0;padding:40px 48px;width:100%}h1{margin:0 0 8px}.card{background:#fff;border-radius:20px;padding:24px;margin:16px 0;box-shadow:0 2px 12px #20243a10}
+label{display:block;font-weight:600;margin:16px 0 8px}select,input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;font:inherit}
+button{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;cursor:pointer;margin:16px 8px 0 0;transition:.2s}button:hover{background:#343a5c}
+button.alt{background:var(--soft);color:var(--navy)}.err{color:var(--err);margin-top:12px}.total{font-size:2rem;font-weight:800}
+#out{background:var(--mint)}.hide{display:none}.acts label{display:inline-block;margin-right:16px;font-weight:500}.acts input{width:auto}
+@media(max-width:700px){body{flex-direction:column}nav{width:auto}}@media print{nav,form,.noprint{display:none}}
+</style><style>.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}.kpi{display:flex;gap:16px;flex-wrap:wrap}.kpi .card{flex:1;min-width:180px;margin:0}.kpi b{font-size:1.8rem;display:block}canvas{max-height:300px}</style></head><body><nav><b>🌿 Env. Finance Portal</b><a href="/">Fee Calculator</a><a href="/history">Calculation History</a><a class="on" href="/analytics">Data Analytics</a></nav><main><h1>Data Analytics</h1>
+<p style="color:var(--mut)">Charts use only the calculations saved on this portal.</p>
+<div class="kpi"><div class="card" style="background:var(--soft)"><small>Calculations saved</small><b id="n">0</b></div><div class="card" style="background:var(--mint)"><small>Total of all fees</small><b id="t">₹0</b></div></div>
+<p id="empty" class="hide" style="color:var(--mut)">No data yet. Calculate a fee and come back.</p>
+<div class="grid"><div class="card"><h3>CTE vs CTO</h3><canvas id="c1"></canvas></div><div class="card"><h3>DG rating slabs</h3><canvas id="c2"></canvas></div>
+<div class="card"><h3>Calculations per day</h3><canvas id="c3"></canvas></div><div class="card"><h3>Water Act vs Air Act fees</h3><canvas id="c4"></canvas></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const P=['#20243A','#A99BEA','#B8CCBD','#EBCBD2','#C8D9EE'];
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+fetch('/api/stats').then(r=>r.json()).then(d=>{
+ document.getElementById('n').textContent=d.n;document.getElementById('t').textContent=inr(d.total);
+ if(!d.n)document.getElementById('empty').classList.remove('hide');
+ const mk=(id,type,labels,data,extra={})=>new Chart(document.getElementById(id),{type,data:{labels,datasets:[{data,backgroundColor:P,borderRadius:8,label:'Count'}]},options:{plugins:{legend:{display:type==='doughnut'}},...extra}});
+ mk('c1','doughnut',Object.keys(d.consent),Object.values(d.consent));
+ mk('c2','bar',Object.keys(d.slab),Object.values(d.slab),{scales:{y:{beginAtZero:true,ticks:{precision:0}}}});
+ new Chart(document.getElementById('c3'),{type:'line',data:{labels:Object.keys(d.days),datasets:[{data:Object.values(d.days),borderColor:'#20243A',backgroundColor:'#D9D0F4',fill:true,tension:.3,label:'Calculations'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ new Chart(document.getElementById('c4'),{type:'bar',data:{labels:['Water Act','Air Act'],datasets:[{data:[d.water,d.air],backgroundColor:['#A99BEA','#B8CCBD'],borderRadius:8}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>inr(c.raw)}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>inr(v)}}}}});
+});
+</script></body></html>

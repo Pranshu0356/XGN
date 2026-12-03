@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Environmental Finance Portal</title>
+<style>
+:root{--navy:#20243A;--lav:#A99BEA;--soft:#D9D0F4;--mint:#DCECE2;--bg:#F8F7F3;--bd:#E9E7E2;--mut:#73778A;--err:#C75D67}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#25283B;display:flex;min-height:100vh}
+nav{width:240px;flex-shrink:0;min-height:100vh;background:var(--navy);color:#fff;padding:24px 16px}nav b{display:block;margin-bottom:24px}
+nav a{display:block;color:#fff;text-decoration:none;padding:10px 12px;border-radius:12px;margin-bottom:8px}nav a:hover,nav a.on{background:#ffffff22}
+main{flex:1;min-width:0;padding:40px 48px;width:100%}h1{margin:0 0 8px}.card{background:#fff;border-radius:20px;padding:24px;margin:16px 0;box-shadow:0 2px 12px #20243a10}
+label{display:block;font-weight:600;margin:16px 0 8px}select,input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;font:inherit}
+button{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;cursor:pointer;margin:16px 8px 0 0;transition:.2s}button:hover{background:#343a5c}
+button.alt{background:var(--soft);color:var(--navy)}.err{color:var(--err);margin-top:12px}.total{font-size:2rem;font-weight:800}
+#out{background:var(--mint)}.hide{display:none}.acts label{display:inline-block;margin-right:16px;font-weight:500}.acts input{width:auto}
+@media(max-width:700px){body{flex-direction:column}nav{width:auto}}@media print{nav,form,.noprint{display:none}}
+</style></head><body>
+<nav><b>🌿 Env. Finance Portal</b><a class="on" href="/">Fee Calculator</a><a href="/history">Calculation History</a><a href="/analytics">Data Analytics</a></nav>
+<main><h1>Welcome to Environmental Finance Portal</h1>
+<p style="color:var(--mut)">Manage environmental consent calculations and explore your industry fee information.</p>
+<div class="card"><form id="f">
+<label>Industry category</label><select id="industry"><option value="" selected disabled>Select industry category</option>{% for i in industries %}<option>{{i}}</option>{% endfor %}</select>
+<label>Consent type</label><select id="consent"><option value="" selected disabled>Select consent type</option><option value="CTE">Consent to Establish (CTE)</option><option value="CTO">Consent to Operate (CTO)</option></select>
+<label>Rating of Genset (KVA) <small style="color:var(--mut)">1 MVA = 1000 KVA</small></label><input id="kva" type="number" step="any" min="0">
+<div id="yw" class="hide"><label>Number of Years Applied For</label><input id="years" type="number" step="1" min="1"></div>
+<label>Applicable Acts</label><div class="acts"><label><input type="checkbox" value="Water"> Water Act</label><label><input type="checkbox" value="Air"> Air Act</label></div>
+<div class="err" id="err"></div>
+<button type="submit">Calculate Fee</button><button type="reset" class="alt">Reset Form</button></form></div>
+<div class="card hide" id="out"><h3>Fee Summary</h3><div id="rows"></div><div class="total" id="tot"></div>
+<button class="noprint" onclick="print()">Print Summary</button></div>
+<div class="card"><h3>Recent calculations</h3>{% for r in recent %}<p>{{r.industry}} · {{r.consent}} · {{r.kva|int}} KVA · <b>{{r.total|inr}}</b> · {{r.created}}</p>{% else %}<p style="color:var(--mut)">No saved calculations yet.</p>{% endfor %}</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const toggle=()=>$('yw').classList.toggle('hide',$('consent').value!=='CTO');$('consent').onchange=toggle;
+$('f').onreset=()=>setTimeout(()=>{toggle();$('err').textContent='';$('out').classList.add('hide')});
+$('f').onsubmit=async e=>{e.preventDefault();
+ const acts=[...document.querySelectorAll('.acts input:checked')].map(c=>c.value);
+ const res=await fetch('/api/calculate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({industry:$('industry').value,consent:$('consent').value,kva:$('kva').value,years:$('years').value,acts})});
+ const d=await res.json();
+ if(!res.ok){$('err').textContent=d.error;return}
+ $('err').textContent='';const f=d.formatted;
+ $('rows').innerHTML=[['Industry',d.industry],['Consent',d.consent],['DG rating',d.kva+' KVA'],['Convenience fee',f.cf],...(d.years?[['Years',d.years]]:[]),['Water Act fee',f.water],['Air Act fee',f.air]].map(r=>`<p>${r[0]}: <b>${r[1]}</b></p>`).join('');
+ $('tot').textContent='Total payable: '+f.total;$('out').classList.remove('hide');};
+</script></body></html>

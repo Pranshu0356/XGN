@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>History</title><style>
+:root{--navy:#20243A;--lav:#A99BEA;--soft:#D9D0F4;--mint:#DCECE2;--bg:#F8F7F3;--bd:#E9E7E2;--mut:#73778A;--err:#C75D67}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#25283B;display:flex;min-height:100vh}
+nav{width:240px;flex-shrink:0;min-height:100vh;background:var(--navy);color:#fff;padding:24px 16px}nav b{display:block;margin-bottom:24px}
+nav a{display:block;color:#fff;text-decoration:none;padding:10px 12px;border-radius:12px;margin-bottom:8px}nav a:hover,nav a.on{background:#ffffff22}
+main{flex:1;min-width:0;padding:40px 48px;width:100%}h1{margin:0 0 8px}.card{background:#fff;border-radius:20px;padding:24px;margin:16px 0;box-shadow:0 2px 12px #20243a10}
+label{display:block;font-weight:600;margin:16px 0 8px}select,input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;font:inherit}
+button{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;cursor:pointer;margin:16px 8px 0 0;transition:.2s}button:hover{background:#343a5c}
+button.alt{background:var(--soft);color:var(--navy)}.err{color:var(--err);margin-top:12px}.total{font-size:2rem;font-weight:800}
+#out{background:var(--mint)}.hide{display:none}.acts label{display:inline-block;margin-right:16px;font-weight:500}.acts input{width:auto}
+@media(max-width:700px){body{flex-direction:column}nav{width:auto}}@media print{nav,form,.noprint{display:none}}
+</style><style>td,th{padding:10px;border-bottom:1px solid var(--bd);text-align:left}form input,form select{width:auto}</style></head><body><nav><b>🌿 Env. Finance Portal</b><a href="/">Fee Calculator</a><a class="on" href="/history">Calculation History</a><a href="/analytics">Data Analytics</a></nav><main><h1>Calculation History</h1>
+<form style="display:flex;gap:8px;flex-wrap:wrap"><input name="q" placeholder="Search" value="{{request.args.get('q','')}}"> <select name="consent"><option value="">All</option><option>CTE</option><option>CTO</option></select> <button>Filter</button></form>
+<div class="card"><table style="width:100%;border-collapse:collapse"><tr><th>Date</th><th>Industry</th><th>Consent</th><th>KVA</th><th>Years</th><th>Acts</th><th>Total</th></tr>
+{% for r in rows %}<tr><td>{{r.created}}</td><td>{{r.industry}}</td><td>{{r.consent}}</td><td>{{r.kva|int}}</td><td>{{r.years or '-'}}</td><td>{{r.acts}}</td><td>{{r.total|inr}}</td></tr>{% endfor %}</table></div></main></body></html>
